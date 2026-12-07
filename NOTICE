@@ -1,0 +1,14 @@
+Llama 3.3 is licensed under the Llama 3.3 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.
+
+The files in data/ are derived from Llama 3.3 70B Instruct:
+
+- data/sky.js: positions computed from the weights of Goodfire's sparse autoencoder for
+  Llama 3.3 70B (https://huggingface.co/Goodfire/Llama-3.3-70B-Instruct-SAE-l50), which is
+  released under the Llama 3.3 Community License.
+- data/runs.js: replies written by Llama 3.3 70B Instruct, with feature activations and feature
+  descriptions, fetched from Neuronpedia (https://www.neuronpedia.org).
+
+The Llama 3.3 Community License Agreement:
+https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct/blob/main/LICENSE
+
+The code in this repository (everything outside data/) is under the MIT License; see LICENSE.
