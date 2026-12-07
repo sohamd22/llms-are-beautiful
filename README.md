@@ -27,9 +27,10 @@ Open `index.html` in a browser. There is nothing to install.
 ```sh
 python3 scripts/collect.py    # ask the model your prompts (edit PROMPTS at the top). No GPU or API key.
 node scripts/record.mjs       # render a video to out/. Needs ffmpeg and Chrome, Brave or Edge.
+uv run --with numpy python scripts/sound.py    # compose a soundtrack from the same data
 ```
 
-Give a new prompt a color in `COLORS` in `app.js`. `scripts/layout.py` rebuilds the map from the autoencoder's weights.
+Give a new prompt a color in `COLORS` in `app.js` and a chord in `CHORDS` in `scripts/sound.py`. Add `--zoom 1.5` to the recorder for a video that will be watched small. `scripts/layout.py` rebuilds the map from the autoencoder's weights.
 
 Space pauses, the arrow keys change piece, and L hides the words.
 

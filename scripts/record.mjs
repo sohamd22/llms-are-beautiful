@@ -5,6 +5,7 @@
 //   node scripts/record.mjs --fps 60 --gif --name demo   60 frames a second, plus a GIF -> out/llms-are-beautiful-demo.*
 //
 // Options: --pieces a,b,c   --labels 0 (no pinned words)   --speed 2   --seconds 10   --name x
+//          --zoom 1.4 (everything larger, for a video that will be watched small)
 //          --fps 30   --width 1280 --height 640 --scale 1.5 (1920x960 output)
 //          --gif   --gif-width 640   --gif-fps 15
 //
@@ -53,7 +54,8 @@ if (!browser) throw new Error('No Chromium-family browser found; set BROWSER to 
 
 const profile = mkdtempSync(join(tmpdir(), 'llms-are-beautiful-'));
 const page = pathToFileURL(join(root, 'index.html')).href + `?t=0&speed=${SPEED}`
-  + (args.labels === '0' ? '&labels=0' : '') + (args.pieces ? `&pieces=${args.pieces}` : '');
+  + (args.labels === '0' ? '&labels=0' : '') + (args.pieces ? `&pieces=${args.pieces}` : '')
+  + (args.zoom ? `&zoom=${args.zoom}` : '');
 const chrome = spawn(browser, ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
   `--window-size=${WIDTH},${HEIGHT}`, `--force-device-scale-factor=${SCALE}`, '--hide-scrollbars',
   '--no-first-run', '--disable-gpu', page], { stdio: 'ignore' });

@@ -11,11 +11,13 @@
  * Everything drawn is a pure function of time, so any frame can be drawn on request.
  * Options: ?speed=2   ?start=3 (begin at the 4th piece)   ?pieces=grief,code,a-joke
  *          ?labels=0 (no pinned words)   ?t=12 (draw the frame at 12 seconds and stop)
+ *          ?zoom=1.4 (everything larger, for a video that will be watched small)
  * Keys:    space pauses, left and right arrows change piece, L shows or hides the words.
  */
 (() => {
   const params = new URLSearchParams(location.search);
   const SPEED = parseFloat(params.get('speed') || '1');
+  const ZOOM = parseFloat(params.get('zoom') || '1');
   const FEATS = window.FEATS;      // feature id -> { m: its highest activation, w: words, l: description }
   const N = window.SKY.n;
 
@@ -139,6 +141,7 @@
   const tile = document.createElement('canvas');        // the piece being written, repainted each frame
   const tileCtx = tile.getContext('2d');
   let W = 0, H = 0, DPR = 1;
+  let PX = 1;               // one pixel of text or line, after zoom
   let R = 0;                // radius of a piece
   let GAP = 0;              // distance between pieces
   let CY = 0;               // height of the row
@@ -159,14 +162,15 @@
     DPR = Math.min(2, window.devicePixelRatio || 1);
     W = canvas.width = Math.round(innerWidth * DPR);
     H = canvas.height = Math.round(innerHeight * DPR);
-    R = Math.min(H * 0.17, W * 0.085);
+    PX = DPR * ZOOM;
+    R = Math.min(H * 0.17, W * 0.085) * ZOOM;
     GAP = R * 3.5;
     CY = H * 0.42;
     TILE = tile.width = tile.height = Math.ceil(R * 2.5);
 
     shape = document.createElement('canvas');
     shape.width = shape.height = TILE;
-    const s = shape.getContext('2d'), d = Math.max(1, DPR * 0.75);
+    const s = shape.getContext('2d'), d = Math.max(1, PX * 0.75);
     s.fillStyle = 'rgba(40,40,45,0.075)';
     for (let i = 0; i < N; i += 3) {
       if (X[i] * X[i] + Y[i] * Y[i] > 0.66) continue;   // leave out the stragglers at the rim
@@ -218,7 +222,7 @@
   // the shape, in the direction its dot lies from the middle. Words whose dots are close
   // together would overlap, so those are turned apart a little at a time.
   function layoutPins(p, textHeight) {
-    const ring = R * 0.98, pad = 4 * DPR;
+    const ring = R * 0.98, pad = 4 * PX;
     const labels = p.pins.map(pin => ({
       word: pin.word, at: pin.at, dotX: X[pin.i] * R, dotY: Y[pin.i] * R,
       angle: Math.atan2(Y[pin.i], X[pin.i]), w: ctx.measureText(pin.word).width, h: textHeight,
@@ -264,18 +268,18 @@
     }
 
     // the prompt, gray until its piece begins
-    ctx.font = `400 ${17 * DPR}px ${SERIF}`;
+    ctx.font = `400 ${17 * PX}px ${SERIF}`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = `rgba(20,20,24,${started ? Math.min(1, 0.38 + age / 0.5) : 0.38})`;
-    let y = CY + R * 1.3 + 22 * DPR;
-    for (const line of wrap(p.prompt, R * 2.25)) { ctx.fillText(line, x, y); y += 24 * DPR; }
+    let y = CY + R * 1.3 + 22 * PX;
+    for (const line of wrap(p.prompt, R * 2.25)) { ctx.fillText(line, x, y); y += 24 * PX; }
 
     // the pinned words, each joined to its dot by a hairline
     if (!started || !showLabels) return;
-    const size = 12 * DPR, [r, g, b] = p.color.map(v => Math.round(v * 0.7));
+    const size = 12 * PX, [r, g, b] = p.color.map(v => Math.round(v * 0.7));
     ctx.font = `400 ${size}px ${SERIF}`;
     ctx.textBaseline = 'middle';
-    ctx.lineWidth = 0.75 * DPR;
+    ctx.lineWidth = 0.75 * PX;
     if (!p.layout) p.layout = layoutPins(p, size);
     for (const l of p.layout) {
       const alpha = clamp01((at - l.at) * p.wordS / (LABEL_S * SPEED));
