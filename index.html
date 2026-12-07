@@ -7,10 +7,14 @@
 <style>
   html, body { margin: 0; height: 100%; background: #fdfdfb; overflow: hidden; }
   canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #hint { position: fixed; bottom: 18px; width: 100%; text-align: center; color: #a8a8a8;
+          font: 13px "Iowan Old Style", Palatino, Georgia, serif; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="hint" hidden>click for sound</div>
+<audio id="sound" src="data/sound.m4a" loop preload="auto"></audio>
 <script src="data/sky.js"></script>
 <script src="data/runs.js"></script>
 <script src="app.js"></script>

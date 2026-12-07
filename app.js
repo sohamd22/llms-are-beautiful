@@ -12,7 +12,8 @@
  * Options: ?speed=2   ?start=3 (begin at the 4th piece)   ?pieces=grief,code,a-joke
  *          ?labels=0 (no pinned words)   ?t=12 (draw the frame at 12 seconds and stop)
  *          ?zoom=1.4 (everything larger, for a video that will be watched small)
- * Keys:    space pauses, left and right arrows change piece, L shows or hides the words.
+ * Keys:    space pauses, left and right arrows change piece, L shows or hides the words,
+ *          S or a click turns the sound on and off.
  */
 (() => {
   const params = new URLSearchParams(location.search);
@@ -312,17 +313,45 @@
 
   let t = Math.max(0, Math.min(pieces.length - 1, parseInt(params.get('start') || '0', 10))) * PIECE_S;
   let previous = performance.now(), paused = false;
+
+  // data/sound.m4a is the soundtrack for every piece in order at normal speed (scripts/sound.py),
+  // so there is none for a selection of pieces or another speed. A browser only lets a page
+  // make sound after a click or a key press, so it starts silent.
+  const audio = document.getElementById('sound'), hint = document.getElementById('hint');
+  const hasSound = !chosen.length && SPEED === 1;
+  let soundOn = false;
+  hint.hidden = !hasSound;
+  function toggleSound() {
+    if (!hasSound) return;
+    soundOn = !soundOn;
+    hint.hidden = true;
+    if (soundOn && !paused) audio.play().catch(() => { soundOn = false; });
+    else audio.pause();
+  }
+  // Keep the sound in step with the picture after a pause or a jump to another piece.
+  function syncSound() {
+    const off = Math.abs(audio.currentTime - t % LOOP_S);
+    if (soundOn && off > 0.15 && LOOP_S - off > 0.15) audio.currentTime = t % LOOP_S;
+  }
+
   requestAnimationFrame(function frame(now) {
     if (!paused) t += Math.min(0.1, (now - previous) / 1000) * SPEED;
     previous = now;
     draw(t);
+    syncSound();
     requestAnimationFrame(frame);
   });
   addEventListener('resize', resize);
+  addEventListener('click', toggleSound);
   addEventListener('keydown', e => {
     const piece = Math.floor(t / PIECE_S);
     const intoPiece = t - piece * PIECE_S;              // seconds since the current piece began
-    if (e.key === ' ') { paused = !paused; e.preventDefault(); }
+    if (e.key === ' ') {
+      paused = !paused;
+      if (soundOn) paused ? audio.pause() : audio.play();
+      e.preventDefault();
+    }
+    if (e.key === 's' || e.key === 'S') toggleSound();
     if (e.key === 'l' || e.key === 'L') showLabels = !showLabels;
     if (e.key === 'ArrowRight') t = (piece + 1) * PIECE_S;
     // left restarts the current piece, or goes to the one before if it has only just begun

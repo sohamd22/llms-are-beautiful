@@ -32,7 +32,7 @@ uv run --with numpy python scripts/sound.py    # compose a soundtrack from the s
 
 Give a new prompt a color in `COLORS` in `app.js` and a chord in `CHORDS` in `scripts/sound.py`. Add `--zoom 1.5` to the recorder for a video that will be watched small. `scripts/layout.py` rebuilds the map from the autoencoder's weights.
 
-Space pauses, the arrow keys change piece, and L hides the words.
+Click or press S for sound. Space pauses, the arrow keys change piece, and L hides the words.
 
 ## Credits
 
